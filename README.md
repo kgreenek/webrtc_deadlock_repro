@@ -45,8 +45,22 @@ git -C ../gst-plugins-rs apply "$PWD/sleep.patch"
 cargo test --config 'patch."https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs".gst-plugin-webrtc.path="../gst-plugins-rs/net/webrtc"'
 ```
 
-With fix.patch (below) applied first and then sleep.patch, all 100 runs pass. That takes about 2
-minutes because of the sleep.
+Or with Docker, after the same `git` commands:
+
+```
+docker run --rm -v "$PWD/../gst-plugins-rs:/gst-plugins-rs" webrtc_deadlock_repro \
+  cargo test --config 'patch."https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs".gst-plugin-webrtc.path="../gst-plugins-rs/net/webrtc"'
+```
+
+To check the fix with the sleep, apply both patches, fix.patch first, and run the same command again:
+
+```
+git -C ../gst-plugins-rs checkout .
+git -C ../gst-plugins-rs apply "$PWD/fix.patch"
+git -C ../gst-plugins-rs apply "$PWD/sleep.patch"
+```
+
+All 100 runs pass then. That takes about 2 minutes because of the sleep.
 
 ## Cause
 
