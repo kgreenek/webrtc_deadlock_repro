@@ -32,6 +32,22 @@ runs:
 run 1 of 100: webrtcsrc didn't stop within 10s
 ```
 
+## Make it hang every time
+
+[sleep.patch](sleep.patch) adds a one second sleep to `stop()` while the state is locked, so that the
+receive task always gets a message during that time. The first run hangs every time then:
+
+```
+git clone https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs ../gst-plugins-rs
+git -C ../gst-plugins-rs checkout f33d0037d2f02a73a176a39671846ad0066d21d0
+git -C ../gst-plugins-rs apply "$PWD/sleep.patch"
+
+cargo test --config 'patch."https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs".gst-plugin-webrtc.path="../gst-plugins-rs/net/webrtc"'
+```
+
+With fix.patch (below) applied first and then sleep.patch, all 100 runs pass. That takes about 2
+minutes because of the sleep.
+
 ## Cause
 
 `stop()` [locks the state](https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs/-/blob/f33d0037d2f02a73a176a39671846ad0066d21d0/net/webrtc/src/signaller/imp.rs#L764)

@@ -1,0 +1,9 @@
+diff --git a/net/webrtc/src/signaller/imp.rs b/net/webrtc/src/signaller/imp.rs
+index 3ba002b..f7c3028 100644
+--- a/net/webrtc/src/signaller/imp.rs
++++ b/net/webrtc/src/signaller/imp.rs
+@@ -776,2 +776,4 @@ impl SignallableImpl for Signaller {
+         let send_task_handle = state.send_task_handle.take();
++        // Make sure that the receive task gets a message while the state is locked
++        std::thread::sleep(std::time::Duration::from_secs(1));
+         let receive_task_handle = state.receive_task_handle.take();
