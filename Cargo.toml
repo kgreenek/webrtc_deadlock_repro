@@ -1,0 +1,13 @@
+[package]
+name = "webrtc_deadlock_repro"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[test]]
+name = "stop_deadlock"
+
+[dev-dependencies]
+gst = { package = "gstreamer", git = "https://gitlab.freedesktop.org/gstreamer/gstreamer-rs", branch = "main" }
+gst-plugin-webrtc = { git = "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs", rev = "f33d0037d2f02a73a176a39671846ad0066d21d0", default-features = false, features = ["rustls-ring"] }
+tungstenite = "0.29"

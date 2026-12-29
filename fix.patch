@@ -1,0 +1,41 @@
+diff --git a/net/webrtc/src/signaller/imp.rs b/net/webrtc/src/signaller/imp.rs
+index 3ba002b..a93b3c6 100644
+--- a/net/webrtc/src/signaller/imp.rs
++++ b/net/webrtc/src/signaller/imp.rs
+@@ -761,11 +761,12 @@ impl SignallableImpl for Signaller {
+     fn stop(&self) {
+         gst::info!(CAT, imp = self, "Stopping now");
+ 
+-        let mut state = self.state.lock().unwrap();
++        // Don't hold the state lock while waiting for the tasks, because they
++        // use it too.
+ 
+         // First make sure the connect task is stopped if it is still
+         // running
+-        let connect_task_handle = state.connect_task_handle.take();
++        let connect_task_handle = self.state.lock().unwrap().connect_task_handle.take();
+         if let Some(handle) = connect_task_handle {
+             RUNTIME.block_on(async move {
+                 handle.abort();
+@@ -773,9 +774,12 @@ impl SignallableImpl for Signaller {
+             });
+         }
+ 
++        let mut state = self.state.lock().unwrap();
+         let send_task_handle = state.send_task_handle.take();
+         let receive_task_handle = state.receive_task_handle.take();
+-        if let Some(mut sender) = state.websocket_sender.take() {
++        let websocket_sender = state.websocket_sender.take();
++        drop(state);
++        if let Some(mut sender) = websocket_sender {
+             RUNTIME.block_on(async move {
+                 sender.close_channel();
+ 
+@@ -791,6 +795,7 @@ impl SignallableImpl for Signaller {
+                 }
+             });
+         }
++        let mut state = self.state.lock().unwrap();
+         state.producers.clear();
+         state.client_id = None;
+     }
